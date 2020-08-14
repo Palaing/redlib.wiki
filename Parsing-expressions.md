@@ -3,7 +3,7 @@ Here are some rules and tricks I learnt on my way.
 > note: I've trimmed all spaces out of expressions to simplify parsing. Resulting expressions like "43*(30+2)+3" will need spaces to be reinserted before the math expression can be evaluated.
 
 # Parsing arithmetic expressions
-This is the first step required to write a game like [[24game.red|https://github.com/Palaing/redlib/blob/master/games/24game.red]].
+Parsing arithmetic expressions is required, for instance, to write a [[24 game|http://rosettacode.org/wiki/24_game/]] as in [[24game.red|https://github.com/Palaing/redlib/blob/master/games/24game.red]].
 ## First step 
 * an expression is made of one of more terms, linked by operators
 * a term is either a number or an expression
@@ -93,3 +93,12 @@ As a result we get:
 1+(2*3)
 ```
 Quite nice.
+
+# Parsing infix operators
+Infix operators can only be defined in Red/System, requiring compilation.
+
+To emulate them in Red, we need a parsing function that will transform expressions rewriting in prefix form the wanted infix operators.
+
+That's needed for instance to complete the [[Ternary logic|http://rosettacode.org/wiki/Ternary_logic]] task as in [[bof.red|https://github.com/Palaing/redlib/blob/master/games/bof.red]]
+
+
