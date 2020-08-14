@@ -73,10 +73,10 @@ What happened? Term "(2*3)" was parsed several times (parse-trace is useful here
 #### updated version
 To avoid those redundant parentheses we must manage so that the code adding the parentheses is NOT evaluated 1/ if parentheses are already here, and 2/ if the term is a single number. Hence we change the "term" rule again, into:
 ```
-term: [									; term: product of factors or unique factor
-	"(" fact some [mu fact] ")"	|				; either product is enclosed in parentheses
+term: [								; term: product of factors or unique factor
+	"(" fact some [mu fact] ")"	|			; either product is enclosed in parentheses
 	change copy e [fact some [mu fact]] (rejoin ["(" e ")"]) |	; or we add them
-	fact								; for correct evaluation by Red interpreter
+	fact							; for correct evaluation by Red interpreter
 ]
 ```
 > Note: the order of alternatives is important! For instance if the last, single "fact" would come earlier, the parsing would catch a single "2" and fail to catch the whole "2*3" as a term.
