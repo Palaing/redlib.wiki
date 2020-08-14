@@ -49,7 +49,7 @@ That will become useful when we want to change operations evaluation order.
 Here comes the tricky part: we want to modify our expression, so that the Red interpreter can evaluate it and find what Mr. Spock (who lived too early in the future to know Red) would expect.
 
 Among the different ways to modify an expression (using collect and keep, or insert and remove...) we will use "change", which changes the input expression on the run.
-So that "1+2\*3" does not evaluate (like Red would do) to (1+2)\*3 = 9 but (like Mr. Spock would) to 1+(2\*3) = 7, we need to add parentheses around multiplication operators (\* and /).
+So that "1+2\*3" does not evaluate (like Red would do) to (1+2)\*3 = 9 but (like Mr. Spock would) to 1+(2\*3) = 7, we need to add parentheses around multiplication operators \* and /.
 #### first trial
 We just change the "term" rule definition into:
 ```
