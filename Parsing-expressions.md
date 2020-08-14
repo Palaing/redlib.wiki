@@ -3,9 +3,8 @@ Here are some rules and tricks I learnt on my way.
 > note: I've trimmed all spaces out of expressions to simplify parsing. Resulting expressions like "43*(30+2)+3" will need spaces to be reinserted before the math expression can be evaluated.
 
 # Parsing arithmetic expressions
-## Parsing an expression with parentheses
 This is the first step required to write a game like [[24game.red|https://github.com/Palaing/redlib/blob/master/games/24game.red]].
-### Most basic idea: 
+## First step 
 * an expression is made of one of more terms, linked by operators
 * a term is either a number or an expression
 
@@ -22,7 +21,8 @@ This is enough to validate an expression like this:
 print parse "43*(30+2)+3" expr
 ```
 But not to ensure it will be evaluated as expected by a non-Red user, because Red evaluates from left to right without considering operators precedence.
-### Operators precedence
+
+## Operators precedence
 So we need to distinguish between additive and multiplicative operators. For this, we will split our "op" rule into two rules, one for each:
 ```
 mu: charset "*/"					; product (or quotient)
@@ -45,12 +45,12 @@ So what's the difference between our two versions?
 * second one identified a sum of 2 "term"s, the first one ``43*(30+2)` being a product of 2 "fact"ors
 
 That will become useful when we want to monitor operations evaluation order.
-### Adding parentheses
+## Adding parentheses
 Here comes the tricky part: we want to modify our expression, so that the Red interpreter can evaluate it and find what most non-Red people would expect.
 
 Among the different ways to modify an expression (using collect and keep, or insert and remove...) we will use "change", which changes the input expression on the run.
 So that "1+2\*3" does not evaluate (like Red would do) to (1+2)\*3 = 9 but (like Mr. Spock would) to 1+(2\*3) = 7, we need to add parentheses around multiplication operators \* and /.
-#### first trial
+### first version
 We just change the "term" rule definition into:
 ```
 term: [change copy t [fact any [mu fact]] (rejoin ["(" t ")"])]
@@ -70,7 +70,7 @@ That's nice, despite an pair of useless parentheses around 1. It gets worse if t
 (1)+(((2*3)))
 ```
 What happened? Term "(2*3)" was parsed several times (parse-trace is useful here to understand why and where), and each time a pair of parentheses was added...
-#### updated version
+### improved version
 To avoid those redundant parentheses we must manage so that the code adding the parentheses is NOT evaluated 1/ if parentheses are already here, and 2/ if the term is a single number. Hence we change the "term" rule again, into:
 ```
 term: [								; term: product of factors or unique factor
@@ -92,4 +92,4 @@ As a result we get:
 >> print test
 1+(2*3)
 ```
-Well done.
+Quite nice.
