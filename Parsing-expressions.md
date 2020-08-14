@@ -80,6 +80,7 @@ term: [									; term: product of factors or unique factor
 ]
 ```
 > Note: the order of alternatives is important! For instance if the last, single "fact" would come earlier, the parsing would catch a single "2" and fail to catch the whole "2*3" as a term.
+
 As a result we get:
 ```
 >> parse test: "1+2*3" expr
