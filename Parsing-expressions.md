@@ -39,13 +39,14 @@ And still, our expression can be validated with:
 print parse "43*(30+2)+3" expr
 ```
 Actually, we've almost rediscovered the math expression validator described in [[Introducing Parse|https://www.red-lang.org/2013/11/041-introducing-parse.html]]. We should have read the docs, that always helps. 👍 
+
 So what's the difference between our two versions?
 * first one identified 3 "terms" linked by operators * and +
 * second one identified a sum of 2 "term"s, the first one ``43*(30+2)` being a product of 2 "fact"ors
 
 That will become useful when we want to change operations evaluation order.
 ### Adding parentheses
-Here comes the tricky part: we want to modify our expression, so that the Red interpreter can evaluate it and find what Mr. Spock (who was too young to know Red) would expect.
+Here comes the tricky part: we want to modify our expression, so that the Red interpreter can evaluate it and find what Mr. Spock (who lived too early in the future to know Red) would expect.
 
 Among the different ways to modify an expression (using collect and keep, or insert and remove...) we will use "change", which changes the input expression on the run.
 So that "1+2\*3" does not evaluate (like Red would do) to (1+2)\*3 = 9 but (like Mr. Spock would) to 1+(2\*3) = 7, we need to add parentheses around multiplication operators (\* and /).
