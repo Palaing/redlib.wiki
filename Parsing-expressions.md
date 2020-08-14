@@ -1,5 +1,7 @@
 Red's _parse_ dialect is powerful. However, despite a lot of useful tutos and help docs around, it can also be awful to use and debug.
-Here are some rules and tricks I learnt on my way:
+Here are some rules and tricks I learnt on my way.
+> note: I've trimmed all spaces out of expressions to simplify parsing. Resulting expressions like "43*(30+2)+3" will need spaces to be reinserted before the math expression can be evaluated.
+
 # Parsing arithmetic expressions
 ## Parsing an expression with parentheses
 This is the first step required to write a game like [[24game.red|https://github.com/Palaing/redlib/blob/master/games/24game.red]].
@@ -28,7 +30,7 @@ ad: charset "+-"					; sum (or difference)
 ```
 And now consider that an expression is a sum (or difference) of terms, a term being a product (or quotient) of factors:
 ```
-fact: ["(" expr ")" | number]		; factor: parenthesised expression or number
+fact: ["(" expr ")" | number]			; factor: parenthesised expression or number
 term: [fact any [mu fact]]			; term: factor or product of factors
 expr: [term any [ad term]]			; expression: term or sum of terms
 ```
@@ -36,6 +38,56 @@ And still, our expression can be validated with:
 ```
 print parse "43*(30+2)+3" expr
 ```
-So what's the difference between those two versions?
+Actually, we've almost rediscovered the math expression validator described in [[Introducing Parse|https://www.red-lang.org/2013/11/041-introducing-parse.html]]. We should have read the docs, that always helps. 👍 
+So what's the difference between our two versions?
 * first one identified 3 "terms" linked by operators * and +
-* second one identified a sum of 2 "terms"
+* second one identified a sum of 2 "term"s, the first one ``43*(30+2)` being a product of 2 "fact"ors
+
+That will become useful when we want to change operations evaluation order.
+### Adding parentheses
+Here comes the tricky part: we want to modify our expression, so that the Red interpreter can evaluate it and find what Mr. Spock (who was too young to know Red) would expect.
+
+Among the different ways to modify an expression (using collect and keep, or insert and remove...) we will use "change", which changes the input expression on the run.
+So that "1+2\*3" does not evaluate (like Red would do) to (1+2)\*3 = 9 but (like Mr. Spock would) to 1+(2\*3) = 7, we need to add parentheses around multiplication operators (\* and /).
+#### first trial
+We just change the "term" rule definition into:
+```
+term: [change copy t [fact any [mu fact]] (rejoin ["(" t ")"])]
+```
+and we get:
+```
+>> parse test: "1+2*3" expr
+== true
+>> print test
+(1)+(2*3)
+```
+That's nice, despite an pair of useless parentheses around 1. It gets worse if there already were some parentheses in initial expression:
+```
+>> parse test: "1+(2*3)" expr
+== true
+>> print test
+(1)+(((2*3)))
+```
+What happened? Term "(2*3)" was parsed several times (parse-trace is useful here to understand why and where), and each time a pair of parentheses was added...
+#### updated version
+To avoid those redundant parentheses we must manage so that the code adding the parentheses is NOT evaluated 1/ if parentheses are already here, and 2/ if the term is a single number. Hence we change the "term" rule again, into:
+```
+term: [									; term: product of factors or unique factor
+	"(" fact some [mu fact] ")"	|				; either product is enclosed in parentheses
+	change copy e [fact some [mu fact]] (rejoin ["(" e ")"]) |	; or we add them
+	fact								; for correct evaluation by Red interpreter
+]
+```
+> Note: the order of alternatives is important! For instance if the last, single "fact" would come earlier, the parsing would catch a single "2" and fail to catch the whole "2*3" as a term.
+As a result we get:
+```
+>> parse test: "1+2*3" expr
+== true
+>> print test
+1+(2*3)
+>> parse test: "1+(2*3)" expr
+== true
+>> print test
+1+(2*3)
+```
+Mr. Spock will be happy.
