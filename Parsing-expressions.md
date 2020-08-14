@@ -1,4 +1,4 @@
-Red's _parse_ dialect is **powerful**. However, despite a lot of useful tutos and help docs around, it can also be awful to use and debug.
+Red's _parse_ dialect is powerful. However, despite a lot of useful tutos and help docs around, it can also be awful to use and debug.
 Here are some rules and tricks I learnt on my way:
 # Parsing arithmetic expressions
 ## Parsing an expression with parentheses
@@ -37,3 +37,5 @@ And still, our expression can be validated with:
 print parse "43*(30+2)+3" expr
 ```
 So what's the difference between those two versions?
+* first one identified 3 "terms" linked by operators * and +
+* second one identified a sum of 2 "terms"
