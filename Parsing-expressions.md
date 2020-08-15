@@ -1,6 +1,6 @@
 Red's _parse_ dialect is powerful. However, despite a lot of useful tutos and help docs around, it can also be awful to use and debug.
 Here are some rules and tricks I learnt on my way.
-> note: I've trimmed all spaces out of expressions to simplify parsing. Resulting expressions like "43*(30+2)+3" will need spaces to be reinserted before the math expression can be evaluated.
+> Note: I've trimmed all spaces out of expressions to simplify parsing. Resulting expressions like "43*(30+2)+3" will need spaces to be reinserted before the math expression can be evaluated. In the _24 game_, as numbers are single digits, simply insert a space after every character.
 
 # Parsing arithmetic expressions
 Parsing arithmetic expressions is required, for instance, to write a [[24 game|http://rosettacode.org/wiki/24_game/]] as in [[24game.red|https://github.com/Palaing/redlib/blob/master/games/24game.red]].
