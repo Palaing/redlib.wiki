@@ -51,7 +51,7 @@ Here comes the tricky part: we want to modify our expression, so that the Red in
 Among the different ways to modify an expression (using collect and keep, or insert and remove...) we will use "change", which changes the input expression on the run.
 So that "1+2\*3" does not evaluate (like Red would do) to (1+2)\*3 = 9 but (like Mr. Spock would) to 1+(2\*3) = 7, we need to add parentheses around multiplication operators \* and /.
 ### first version
-We just change the "term" rule definition into:
+The idea is, we need to identify any product/quotient, copy it to a variable, and replace it with that same variable wrapped between parentheses. So we change the "term" rule definition into:
 ```
 term: [change copy t [fact any [mu fact]] (rejoin ["(" t ")"])]
 ```
@@ -101,4 +101,34 @@ To emulate them in Red, we need a parsing function that will transform expressio
 
 That's needed for instance to complete the [[Ternary logic|http://rosettacode.org/wiki/Ternary_logic]] task as in [[bof.red|https://github.com/Palaing/redlib/blob/master/games/bof.red]]
 
+## Background
+In ternary logic there are 3 possible values: "True", "False" and "Maybe", that we have named "oui", "non" and "bof" to avoid confusion with Red's True and False native values.
 
+One unary (tnot) and several binary operators (tand, tor, timp, teq) are defined that combine these values. They are defined as Red functions. We would like to have them in infix format like op! values, using symbols "-", "&", "|"... and be able to write "a & b" for "tand a b", "a | b" for "tor a b", etc.
+
+So we need a parser that will transform some expression (string) using infix notation, into an expression with prefix notation that can be evaluated by Red.
+
+## Basic building blocks
+Having chosen to use symbols "-", "&", "|", "=>" and "<=>" for infix operators, we define a block that will enable us to *'select* the corresponding function for each of them:
+```
+ops: ["&" "tand" "|" "tor" "=>" "timp" "<=>" "teq"]
+```
+Then we define a rule *binop* to identify operators, and another rule *name* for variable names - considering that characters that are not part of our operators, or parentheses, will be part of variable names:
+```
+binop: ["&" | "|" | "=>" | "<=>"]
+letter: complement charset "-&|<=>()"
+name: [some letter]
+```
+## Terms and expressions validation
+If only validation is considered, parsing ternary (or binary) logic expressions is very similar to parsing arithmetic expressions: there are expressions made of terms combined by operators, terms being either (variable or value) names or other expressions wrapped in parentheses.
+
+So we could just do:
+```
+term: [opt #"-" ["(" expr ")" | name]]
+expr: [term any [binop term]]
+```
+and validate some expressions:
+```
+foreach s ["-a" "a&b" "-a|(b&c)" "(-a)|b&c" "-(a)|b&c" "-(a|b)&c"] [
+	print parse s expr ]
+```
