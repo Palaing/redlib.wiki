@@ -30,7 +30,10 @@ Obviously the "shadow variable" for that block is defined somewhere once at firs
 ### Workaround 1
 Well, the only way out of this is to explicitly define a variable to be set empty and then filled at each function call:
 ```
-list10+: does [res: copy [] repeat n 10 [append res n]]
+list10+: does [
+	res: copy [] 
+	repeat n 10 [append res n]
+]
 ```
 Now we can call list10+ as many times as we want, the result will always be a block of length 10.
 > notice the `copy` required to avoid the problem to arise again with the `res` block being kept and extended with each call.
@@ -39,7 +42,10 @@ That's great! But we seldom need a function to just build the block [1 2 3 4 5 6
 
 Suppose we now want to select all multiples of 3 between 1 and 10. We could just add a condition in the above function `list10+`, to filter such values... but:
 ```
->> list10-: does [res: copy [] repeat n 10 [if n % 3 = 0 [append res n]]]
+>> list10-: does [
+	res: copy [] 
+	repeat n 10 [if n % 3 = 0 [append res n]]
+]
 == func [][res: copy [] repeat n 10 [if n % 3 = 0 [append res n]]]
 >> list10-
 == none
@@ -52,7 +58,11 @@ That's a nice feature too... Until we forget that (in `list10-`) the last operat
 
 To be sure that our function will return its result block whatever the result of last filtering condition, we need... to specify the return value at the end of it:
 ```
->> list10*: does [res: copy [] repeat n 10 [if n % 3 = 0 [append res n]] res]
+>> list10*: does [
+	res: copy [] 
+	repeat n 10 [if n % 3 = 0 [append res n]] 
+	res
+]
 == func [][res: copy [] repeat n 10 [if n % 3 = 0 [append res n]] res...
 >> list10*
 == [3 6 9]
