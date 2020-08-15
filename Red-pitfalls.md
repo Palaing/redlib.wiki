@@ -1,7 +1,8 @@
 There are pitfalls in Red, some of them being the dark side of attractive features. These features may play as a lure to attract the beginner into headacheful debugging moments...
 ## Shadow variables
 ### The lure
-(Sorry there must be a better technical name for that, I ignore it).
+_(Sorry there must be a better technical name for that, I ignore it)._
+
 In Red you can do this:
 ```
 repeat n 10 [append [] n]
@@ -52,7 +53,7 @@ Suppose we now want to select all multiples of 3 between 1 and 10. We could just
 ```
 What's wrong?
 ### Workaround 2
-So far, our functions list10 and list10+ have relied on the fact that `append` returns the list that has been modified, and that a loop (like `repeat`) returns the result of last operation in the loop.
+So far, our functions list10 and list10+ have relied on the fact that `append` returns the list that has been modified, a loop (like `repeat`) returns the result of last operation in the loop, and a function returns the last result evaluated inside it.
 
 That's a nice feature too... Until we forget that (in `list10-`) the last operation actually did not return the list, but `none` because condition `if n % 3 = 0` is false when n = 10.
 
