@@ -78,3 +78,6 @@ To be sure that our function will return its result block whatever the result of
 == [3 6 9]
 ```
 ### Explanation
+So far, our functions list10 and list10+ have relied on the fact that `append` returns the list that has been modified, a loop (like `repeat`) returns the result of last operation in the loop, and a function returns the last result evaluated inside it.
+
+That's a nice feature too... Until we forget that (in `list10-`) the last operation actually did not return the list, but `none` because condition `if n % 3 = 0` is false when n = 10.
