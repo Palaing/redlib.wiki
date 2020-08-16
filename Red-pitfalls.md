@@ -50,7 +50,8 @@ A great tool to observe that is the `body-of` function. If, after a first call t
 ```
 So, the block of data defining `list10`'s "code" has been updated by the 10 calls to `append` during our first call to the function.
 
-If we want it to be reset to an empty block during next call, we need to give it a name and use `copy` like in `list10+`.
+If we want it to be "reset" to an empty block during next call, we need to give it a name and use `copy` like in `list10+`. 
+> note that as specified at the end of the [[same article|https://github.com/red/red/wiki/%5BDOC%5D-Why-you-have-to-copy-series-values]], it's actually improper to talk about "reset" here, as Red has no variables as such. Evaluating `res: copy []` just `bind`s the `word` "res" to a new empty block
 ### Pitfall 2
 That's great! But we seldom need a function to just build the block [1 2 3 4 5 6 7 8 9 10].
 
