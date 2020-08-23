@@ -95,18 +95,14 @@ As a result we get:
 Quite nice.
 
 # Parsing infix operators
-Infix operators can only be defined in Red/System, requiring compilation.
+Before finding in https://github.com/red/red/wiki/[DOC]-Guru-Meditations#define-infix-operators how to define infix operators in Red, I thought they could only be defined in Red/System, requiring compilation.
 
-To emulate them in Red, we need a parsing function that will transform expressions rewriting in prefix form the wanted infix operators.
-
-That's needed for instance to complete the [[Ternary logic|http://rosettacode.org/wiki/Ternary_logic]] task as in [[bof.red|https://github.com/Palaing/redlib/blob/master/games/bof.red]]
+To emulate them and complete the [[Ternary logic|http://rosettacode.org/wiki/Ternary_logic]] task as in [[bof_noinfix.red|https://github.com/Palaing/redlib/blob/master/games/bof_noinfix.red]], I developed a parsing function rewriting infix expressions to their prefix form.
 
 ## Background
 In ternary logic there are 3 possible values: "True", "False" and "Maybe", that we have named "oui", "non" and "bof" to avoid confusion with Red's True and False native values.
 
-One unary (tnot) and several binary operators (tand, tor, timp, teq) are defined that combine these values. They are defined as Red functions. We would like to have them in infix format like op! values, using symbols "-", "&", "|"... and be able to write "a & b" for "tand a b", "a | b" for "tor a b", etc.
-
-So we need a parser that will transform some expression (string) using infix notation, into an expression with prefix notation that can be evaluated by Red.
+One unary (tnot) and several binary operators (tand, tor, timp, teq) are defined that combine these values. They are defined as Red functions. We would like to have them in infix format like op! values, using symbols "-", "&", "|"... and be able then to transform some expression using infix notation (like "a & b", "a | b") into an expression with prefix notation (like "tand a b", "tor a b").
 
 ## Basic building blocks
 Having chosen to use symbols "-", "&", "|", "=>" and "<=>" for infix operators, we define a block that will enable us to *'select* the corresponding function for each of them:
@@ -131,4 +127,18 @@ and validate some expressions:
 ```
 foreach s ["-a" "a&b" "-a|(b&c)" "(-a)|b&c" "-(a)|b&c" "-(a|b)&c"] [
 	print parse s expr ]
+```
+## Replacing infix with prefix operations
+Now we need to change expressions. Unlike for arithmetic expressions above, we do not need to add parentheses. But we still need to keep existing ones and to make sure each operator-changing rule is evaluated once and only once, at the right place, not to spoil the global expression.
+
+This can be achieved again with two sets of rules, one (`term1`, `expr1` below) that only checks the expression construct, and one (`term`, `expr`) that evaluates and changes it *only* once at the lowest level of this construct.
+
+```
+				; parsing rules that do not change input
+	term1: [opt #"-" ["(" expr1 ")" | name]]
+	expr1: [any [term1 binop] term1]
+				; parsing rules that do change input
+	term: [opt [#"-" keep ("tnot")] [keep "(" expr keep ")" | keep name]]
+	expr: [any [copy t term1 copy o binop keep (rejoin[
+		select ops o " " parse t [collect [term]]])] term]
 ```
